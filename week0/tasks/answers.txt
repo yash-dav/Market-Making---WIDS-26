@@ -1,6 +1,6 @@
 Week 0: two quick questions 💭
 
-Name:
+Name:yash-dav
 
 Run `python week0/tasks/plot.py` and look at the plot. Answer in 2–3 lines each. There's no wrong answer; we just want your thinking.
 
