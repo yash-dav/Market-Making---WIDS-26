@@ -1,0 +1,191 @@
+% Compile with:  xelatex quiz.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Carlito}[Scale=1.05]
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{needspace}
+
+\definecolor{accent}{HTML}{D9730D}
+\definecolor{boxbg}{HTML}{FFF3DC}
+\definecolor{boxrule}{HTML}{F2A33A}
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\pagestyle{plain}
+
+\newcounter{qn}
+\newcommand{\mcq}[1]{\stepcounter{qn}\par\needspace{8\baselineskip}\medskip\textbf{\theqn.}\ #1\par\nopagebreak}
+\newenvironment{opts}{\begin{enumerate}[label=(\alph*),leftmargin=28pt,itemsep=0pt,topsep=2pt]}{\end{enumerate}}
+\newcommand{\saq}[1]{\stepcounter{qn}\par\bigskip\textbf{\theqn.}\ #1\par}
+\newtcolorbox{example}[1]{colback=boxbg,colframe=boxrule,boxrule=0pt,leftrule=3pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,coltitle=black,title={#1},before skip=6pt,after skip=6pt,
+  before upper={\setlength{\parskip}{5pt}}}
+
+\begin{document}
+
+{\LARGE\bfseries Week 1 quiz: think before you code}\hfill{\small Making Markets \textbullet{} WiDS 2026}
+
+\medskip
+Do this \textbf{after} the readings and \textbf{before} you start the order book.
+
+There's no answer key and no marks. It's a check for you: if a question makes you pause, go back to that part of the reading. Write your answers in \texttt{week1/tasks/quiz\_answers.txt}, and bring anything you're unsure about to the group. Arguing about answers is the fun part.
+
+% ================================================================
+\section{Part A: multiple choice (10)}
+
+\mcq{Best bid ₹99.50, best ask ₹100.00. The ask side has 60 shares at ₹100.00 and 100 shares at ₹100.10. You send a market buy for 100 shares. Your average price is:}
+\begin{opts}
+\item ₹100.05
+\item ₹100.10
+\item ₹100.04
+\item ₹100.00
+\end{opts}
+
+\mcq{The best bid is ₹99.50 and the best ask is ₹100. Which of these \textbf{supplies} liquidity?}
+\begin{opts}
+\item a market buy
+\item a limit buy at ₹100.20
+\item cancelling one of your orders
+\item a limit buy at ₹99
+\end{opts}
+
+\mcq{A standing sell limit order is most like:}
+\begin{opts}
+\item writing a call option, for free
+\item buying a call option
+\item writing a put option
+\item buying a put option
+\end{opts}
+
+\mcq{The market suddenly becomes much more volatile. A careful limit-order trader will most likely:}
+\begin{opts}
+\item move their orders closer to the market
+\item double the size of their orders
+\item move their orders further from the market
+\item change nothing
+\end{opts}
+
+\mcq{Price-time priority. The buy side has: A 50 @ ₹100 (10:01), B 30 @ ₹100 (10:02), C 20 @ ₹100.10 (10:03). A market sell for 60 arrives. Who gets filled?}
+\begin{opts}
+\item A 50, B 10
+\item A 36, B 24
+\item C 20, A 30, B 10
+\item C 20, A 40
+\end{opts}
+
+\mcq{Pro-rata matching (round down, leftovers go in time order). The buy side at ₹100 has A 60 (arrived first) and B 40. A market sell for 50 arrives. Who gets filled?}
+\begin{opts}
+\item A 50
+\item A 30, B 20
+\item A 25, B 25
+\item A 40, B 10
+\end{opts}
+
+\mcq{In a continuous market, a sell limit at ₹100.00 is standing in the book. A buy limit at ₹100.20 arrives and trades with it. The trade price is:}
+\begin{opts}
+\item ₹100.20
+\item ₹100.00
+\item ₹100.10
+\item it depends on the size
+\end{opts}
+
+\mcq{Who prefers the \textbf{uniform} pricing rule?}
+\begin{opts}
+\item large market-order traders
+\item brokers
+\item limit-order traders
+\item nobody, it's neutral
+\end{opts}
+
+\mcq{Your buy at the best bid is instantly filled by a huge market sell, and then the price drops. This is best described as:}
+\begin{opts}
+\item ex post regret, likely from adverse selection
+\item price improvement
+\item earning the full spread
+\item good luck
+\end{opts}
+
+\mcq{You send a buy order for 500 shares. 200 get filled, then you cancel. What happens?}
+\begin{opts}
+\item all 500 are cancelled and the 200 are reversed
+\item you can't cancel an order once part of it has filled
+\item 200 are cancelled
+\item the remaining 300 are cancelled and you keep the 200
+\end{opts}
+
+% ================================================================
+\newpage
+\section{Part B: short answers (5)}
+Three to five lines each. Use your own words, and an example if it helps.
+\setcounter{qn}{0}
+
+\saq{Limit-order traders expect a \textbf{better} price on average than market-order traders. Yet in the example below, Jill ends up paying \textbf{more} than a market order would have cost her. How can both be true?}
+
+\begin{example}{Jill chases the price \normalfont(Harris, \textit{Trading and Exchanges}, Ch 4)}
+Jill wants to buy 500 shares of General Motors. The market is \textbf{48.05 bid, 48.11 offered}.
+
+She sends a \textbf{limit buy for 500 at 48.05}, hoping to save the spread. If she had sent a market order instead, she would have paid 48.11 right away.
+
+The price of GM rises, and her order never fills. The market moves to \textbf{48.15 bid, 48.20 offered}. Jill still wants the shares, so she cancels her limit order and sends a \textbf{market buy}, which fills at \textbf{48.20}.
+
+Had her limit order filled at 48.05, she would have paid 6 cents a share \textbf{less} than a market order at the start. As it happened, she paid 9 cents a share \textbf{more}.
+\end{example}
+
+\saq{Under \textbf{price-time (FIFO)} priority and under \textbf{pro-rata} matching, how would you change the \textbf{size} and the \textbf{timing} of your orders to get filled more? Which rule pushes traders to post bigger orders than they really want, and why could that be a problem for the market?}
+
+\saq{A standing limit order is a \textbf{free option} given to everyone else: anyone can choose to trade with it whenever it suits them. Use that idea to explain why bid--ask spreads get wider when the market becomes volatile.}
+
+\newpage
+\saq{The same nine orders were sent to two markets. In the \textbf{continuous} market, \textbf{11} shares traded. In the \textbf{single price auction}, only \textbf{7} did. Is more volume always better? Using the example below, say who gains and who loses in each market.}
+
+\begin{example}{The same orders, two markets \normalfont(Harris, \textit{Trading and Exchanges}, Ch 6)}
+\textbf{The orders}, in the order they arrive (prices are limit prices):
+
+\smallskip
+\rowcolors{2}{white}{orange!7}
+\begin{tabular}{llllr}
+\toprule
+\textbf{Time} & \textbf{Trader} & \textbf{Side} & \textbf{Size} & \textbf{Price} \\
+\midrule
+10:01 & Bea & buy  & 3 & 20.0 \\
+10:05 & Sam & sell & 2 & 20.1 \\
+10:08 & Ben & buy  & 2 & 20.0 \\
+10:09 & Sol & sell & 1 & 19.8 \\
+10:10 & Stu & sell & 5 & 20.2 \\
+10:15 & Bif & buy  & 4 & market \\
+10:18 & Bob & buy  & 2 & 20.1 \\
+10:20 & Sue & sell & 6 & 20.0 \\
+10:29 & Bud & buy  & 7 & 19.8 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\textbf{Continuous market} (each order trades as soon as it arrives, at the price of the order already standing in the book):
+\begin{itemize}[leftmargin=14pt,itemsep=0pt,topsep=2pt]
+\item 10:09 \quad Sol sells 1 to Bea at 20.0
+\item 10:15 \quad Bif buys 2 from Sam at 20.1, then 2 from Stu at 20.2
+\item 10:20 \quad Sue sells 2 to Bob at 20.1, 2 to Bea at 20.0, and 2 to Ben at 20.0
+\end{itemize}
+Total: \textbf{11 shares}. Left in the book: Bud's bid for 7 at 19.8 and Stu's 3 offered at 20.2.
+
+\medskip
+\textbf{Single price auction} (all nine orders are collected and matched together at 10:30, and every trade happens at one price, \textbf{20.0}):
+\begin{itemize}[leftmargin=14pt,itemsep=0pt,topsep=2pt]
+\item Sol sells 1 to Bif \quad\textbullet\quad Sue sells 3 to Bif \quad\textbullet\quad Sue sells 2 to Bob \quad\textbullet\quad Sue sells 1 to Bea
+\end{itemize}
+Total: \textbf{7 shares}. Sam, Stu, Ben and Bud don't trade, and Bea gets only 1 of her 3.
+\end{example}
+
+\textit{Hint:} think about how much each trader was \textit{willing} to pay or accept, not just how many shares traded.
+
+\saq{Next week your bot will quote both a bid and an ask. Name \textbf{two} situations where it should cancel its quotes \textbf{immediately}, and explain what goes wrong if it's too slow.}
+
+\end{document}

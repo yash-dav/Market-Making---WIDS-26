@@ -1,0 +1,13 @@
+Week 1 experiment: your answers ✍️
+Run  python week1/tasks/experiment.py  first, then answer in a few lines each.
+
+1. In the FIFO vs pro-rata example, who got the most shares under each rule? Why?
+
+2. If you were Ann (early, small order), which market would you rather trade in? And Raj (late, big order)?
+   What would each of you change about your orders if the market switched to the other rule?
+
+3. Under pro-rata, Raj gets more shares just by posting a bigger order. What could go wrong if
+   everyone did that? (Think: what if Raj only really wanted 20 shares, but posted 60?)
+
+4. Harris's nine orders give exactly the same fills in both books. Look at the book after each order
+   (python week1/tools/demo.py --step). Why didn't the rule make any difference here?

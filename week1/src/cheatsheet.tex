@@ -1,0 +1,242 @@
+% Compile with:  xelatex cheatsheet.tex
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Carlito}[Scale=1.05]
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+\definecolor{accent}{HTML}{D9730D}
+\definecolor{codebg}{HTML}{FFF6E5}
+\definecolor{comment}{HTML}{6A7380}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  commentstyle=\color{comment},
+  keywordstyle=\color{black},
+  stringstyle=\color{black},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline, rulecolor=\color{accent!70}, framerule=2pt,
+  xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=4pt, belowskip=4pt,
+}
+\newcommand{\code}[1]{\texttt{#1}}
+\pagestyle{empty}
+
+\begin{document}
+
+{\LARGE\bfseries NumPy, pandas and Python containers cheat sheet}\hfill{\small Making Markets \textbullet{} WiDS 2026}
+
+\smallskip
+Only the things you'll actually use in this project. Keep it open while you code.
+
+\begin{lstlisting}[]
+import numpy as np
+import pandas as pd
+\end{lstlisting}
+
+% ================================================================
+\section{NumPy}
+
+\subsection{Making arrays}
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Gives} \\
+\midrule
+\code{np.array([100, 101, 99])} & an array from a list \\
+\code{np.zeros(5)}, \code{np.ones(5)} & five 0s, five 1s \\
+\code{np.full(3, 100.0)} & \code{[100. 100. 100.]} \\
+\code{np.arange(0, 10, 2)} & \code{[0 2 4 6 8]}, like C++ \code{for (i = 0; i < 10; i += 2)} \\
+\code{np.linspace(0, 1, 5)} & 5 evenly spaced numbers from 0 to 1 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Random numbers (always use a generator)}
+\begin{lstlisting}[]
+rng = np.random.default_rng(seed=42)   # same seed -> same numbers every run
+rng.normal(0, 1, size=5)        # 5 draws from a normal, mean 0, std 1
+rng.uniform(99, 101, size=3)    # 3 draws, evenly spread between 99 and 101
+rng.integers(1, 10, size=4)     # 4 whole numbers from 1 to 9
+rng.choice([-1, 1], size=10)    # 10 random picks from the list (a coin flip)
+rng.random()                    # one number in [0, 1): handy for "trade with prob p"
+\end{lstlisting}
+
+\subsection{Indexing and slicing \normalfont(for \code{x = np.array([10, 20, 30, 40])})}
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Gives} \\
+\midrule
+\code{x[0]}, \code{x[-1]} & \code{10}, \code{40} (first, last) \\
+\code{x[1:3]} & \code{[20 30]} (the end is not included) \\
+\code{x[1:]}, \code{x[:-1]} & \code{[20 30 40]}, \code{[10 20 30]}: the array shifted by one \\
+\code{x[x > 15]} & \code{[20 30 40]} (a boolean mask) \\
+\code{x[(x > 15) \& (x < 40)]} & \code{[20 30]}: use \code{\&} and \code{|}, not \code{and}/\code{or}, with brackets \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Maths on whole arrays (no loops)}
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Gives} \\
+\midrule
+\code{x * 2}, \code{x + y}, \code{x / y} & element by element \\
+\code{x.sum()}, \code{x.mean()}, \code{x.std()} & one number \\
+\code{x.min()}, \code{x.max()}, \code{x.argmax()} & smallest, largest, \textbf{index} of the largest \\
+\code{np.abs(x)}, \code{np.sqrt(x)}, \code{np.log(x)} & element by element \\
+\code{np.cumsum(x)} & running total: \code{[10 30 60 100]} \\
+\code{np.diff(x)} & change from each value to the next: \code{[10 10 10]} \\
+\code{np.maximum.accumulate(x)} & highest value seen so far (for drawdowns) \\
+\code{np.where(cond, a, b)} & \code{a} where \code{cond} is True, else \code{b} \\
+\code{np.clip(x, -5, 5)} & squash values into the range $[-5, 5]$ (handy for limits) \\
+\code{np.round(x, 2)} & round to 2 decimals \\
+\code{np.isclose(a, b)} & compare floats safely (\code{0.1 + 0.2 == 0.3} is False!) \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================
+\newpage
+\section{pandas}
+A \textbf{DataFrame} is a table. A \textbf{Series} is one column of it.
+
+\subsection{Making and looking}
+\begin{lstlisting}[]
+df = pd.DataFrame([{"price": 100.0, "qty": 2, "side": "buy"},
+                   {"price": 101.0, "qty": 1, "side": "sell"}])   # list of dicts -> rows
+df = pd.DataFrame({"price": [100.0, 101.0], "qty": [2, 1]})        # dict of lists -> columns
+df = pd.DataFrame(rows, columns=["price", "qty", "side"])   # fixed columns, even if rows == []
+
+df.head()        # first 5 rows
+df.shape         # (rows, columns)
+df.columns       # column names
+df.describe()    # count, mean, std, min, max of each number column
+len(df)          # number of rows
+\end{lstlisting}
+
+\subsection{Picking rows and columns}
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{8.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Gives} \\
+\midrule
+\code{df["price"]} & one column (a Series) \\
+\code{df[["price", "qty"]]} & several columns (note the double brackets) \\
+\code{df[df["side"] == "buy"]} & only the buy rows \\
+\code{df[(df["qty"] >= 2) \& (df["price"] < 101)]} & rows meeting two conditions \\
+\code{df.iloc[0]}, \code{df.iloc[-3:]} & rows by \textbf{position} (first row, last 3) \\
+\code{df.loc[df["qty"] > 1, "price"]} & rows by condition, one column \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Adding and changing columns}
+\begin{lstlisting}[]
+df["value"] = df["price"] * df["qty"]                  # new column from others
+df["signed_qty"] = np.where(df["side"] == "buy", df["qty"], -df["qty"])
+df["position"] = df["signed_qty"].cumsum()             # running total
+df["change"] = df["price"].diff()                      # change from the previous row
+df["prev_price"] = df["price"].shift(1)                # the previous row's value
+df["avg5"] = df["price"].rolling(5).mean()             # moving average of 5 rows
+df = df.sort_values("price", ascending=False)          # sort the rows
+\end{lstlisting}
+
+\subsection{Summing up}
+\begin{lstlisting}[]
+df["qty"].sum()                             # one number
+df.groupby("side")["qty"].sum()             # total qty for each side (a Series)
+df.groupby("side")["qty"].sum().to_dict()   # ... as a dict: {"buy": 2, "sell": 1}
+df.groupby("side").agg(trades=("qty", "count"), volume=("qty", "sum"))  # several at once
+df["side"].value_counts()                   # how many rows of each side
+s1.add(s2, fill_value=0)                    # add two Series by label; a label in only one counts as 0
+(df["price"] * df["qty"]).sum() / df["qty"].sum()    # VWAP
+\end{lstlisting}
+
+\subsection{Joining, saving, plotting}
+\begin{lstlisting}[]
+pd.concat([df1, df2], ignore_index=True)    # stack two tables
+df.to_csv("trades.csv", index=False)        # save
+df = pd.read_csv("trades.csv")              # load
+df.plot(y="price")                          # quick line plot (needs matplotlib)
+df["qty"].plot(kind="hist")                 # histogram
+\end{lstlisting}
+
+\section{Common gotchas}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt]
+\item \code{df[...]} with a condition gives a \textbf{new} table. To change values inside \code{df}, use \code{df.loc[condition, "col"] = value}.
+\item Combining conditions: \code{\&} (and), \code{|} (or), \code{\textasciitilde} (not), with \textbf{brackets around each part}.
+\item An empty DataFrame has \code{len(df) == 0}. Check before dividing by \code{df["qty"].sum()}.
+\item Floats aren't exact: compare them with \code{np.isclose}, not \code{==}.
+\end{itemize}
+
+
+% ================================================================
+\newpage
+\section{Python containers: what your order book is made of}
+Your book keeps each side as a \textbf{dict} from price to a \textbf{deque} (a queue) of orders:
+\begin{lstlisting}
+self.bids = {20.0: deque([bea_order, ben_order]),   # earliest first
+             19.8: deque([bud_order])}
+\end{lstlisting}
+
+\subsection{dict: price $\rightarrow$ something}
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{7.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Does} \\
+\midrule
+\code{d = \{\}} & an empty dict \\
+\code{d[20.0] = "x"} & add or replace the value for key 20.0 \\
+\code{20.0 in d} & is that key there? (True/False) \\
+\code{d.get(20.0)}, \code{d.get(20.0, 0)} & the value, or None (or 0) if the key is missing; no error \\
+\code{del d[20.0]} & remove a key (error if it's missing) \\
+\code{d.pop(7, None)} & remove key 7 and return its value, or None if it wasn't there \\
+\code{d.setdefault(20.0, deque())} & the value for 20.0; if missing, first store \code{deque()} there \\
+\code{max(d)}, \code{min(d)} & the largest / smallest \textbf{key}: the best bid / best ask! \\
+\code{sorted(d)}, \code{sorted(d, reverse=True)} & the keys in order (ascending / descending) \\
+\code{for price, q in d.items():} & loop over keys and values together \\
+\code{len(d)}, \code{if d:} & how many keys; an empty dict counts as False \\
+\bottomrule
+\end{tabularx}
+
+\subsection{deque: a queue (from \code{collections import deque})}
+Like a list, but adding and removing at \textbf{both ends} is fast. Perfect for "first come, first served".\par
+\rowcolors{2}{orange!7}{white}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{7.2cm} L}
+\toprule
+\textbf{Code} & \textbf{Does} \\
+\midrule
+\code{q = deque()}, \code{deque([a, b])} & an empty queue, or one from a list \\
+\code{q.append(x)} & join at the \textbf{back} of the queue \\
+\code{q.popleft()} & take the one at the \textbf{front} out (and return it) \\
+\code{q[0]} & look at the front without removing it \\
+\code{q.remove(x)} & remove that exact item from anywhere in the queue \\
+\code{for o in q:} & go through it, front to back \\
+\code{sum(o.qty for o in q)} & total size waiting in the queue \\
+\code{deque(o for o in q if o.qty > 0)} & a new queue keeping only orders with shares left \\
+\code{len(q)}, \code{if q:} & how many items; an empty deque counts as False \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{Careful:} don't add to or remove from a dict or deque \textbf{while you're looping over it}. Decide first (that's what \code{allocate} does), then change things, or build a new one as in the last deque row.
+
+\end{document}

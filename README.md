@@ -10,7 +10,7 @@ No finance background needed. If you've done some programming (CS101 C++ is plen
 | Week | Topic | You'll build |
 |---|---|---|
 | [0](week0/) | Setup, Python, how markets work | A price simulator and your first (very naive) market maker |
-| 1 | The order book | Your own order book that matches buyers and sellers |
+| [1](week1/) | The order book | Your own order book that matches buyers and sellers |
 | 2 | Market-making strategy | A bot that manages risk and beats our baseline |
 | 3 | Options basics | An options-data detective notebook |
 | 4 | Competition 🏆 | Your final bot, live against everyone else's |
